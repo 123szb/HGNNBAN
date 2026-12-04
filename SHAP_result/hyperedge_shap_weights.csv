@@ -1,0 +1,6 @@
+﻿feature,hyperedge_index_0based,hyperedge_type,atom_indices_0based,atom_symbols,fragment_smiles,shap_value,sampling_standard_error
+E01,0,ring,3 4 5 6 12,C C N C C,c1cc[nH]c1,0.15344325974583628,0.0
+E02,1,ring,6 7 8 9 11 12,C C C C C C,c1ccccc1,0.18851441914836564,0.0
+E03,2,functional_group,9 10,C O,cO,0.03364323849479357,0.0
+E04,3,functional_group,0 1,N C,CN,0.06157175476352375,0.0
+E05,4,local_environment,1 2 3,C C C,cCC,0.10061379671096801,0.0
