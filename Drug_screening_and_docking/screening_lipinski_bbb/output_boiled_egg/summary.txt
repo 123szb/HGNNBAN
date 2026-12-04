@@ -1,0 +1,10 @@
+Input: C:\Users\29729\Desktop\人源GCN预测.csv
+Input data rows: 1274
+Start record (header excluded): 1
+Processed: 1274
+Valid SMILES: 1274
+Invalid SMILES: 0
+Lipinski pass: 1086
+BBB pass (BOILED-Egg ellipse): 434
+Both pass: 433
+BBB source: https://doi.org/10.1002/cmdc.201600182

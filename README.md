@@ -1,77 +1,56 @@
-# HGNNBAN 训练、预测与解释分析
+# HGNNBAN：面向抗抑郁药物研究的药物–靶点相互作用预测
 
-本目录提供完整模型训练、已有权重预测、BAN 注意力和 SHAP 分析入口。
+HGNNBAN 输入小分子的简化分子线性输入规范（SMILES）和蛋白质氨基酸序列，输出药物–靶点相互作用（DTI）的预测分数。仓库包含模型代码、BindingDB 的五组跨域划分、训练权重及案例研究数据。
 
-## 环境与输入
+## 模型框架
 
-在已安装项目依赖的 Python 环境中运行。核心依赖包括 PyTorch、DGL、DGL-LifeSci、DeepHypergraph（dhg）、RDKit、NumPy、pandas、scikit-learn、YACS、PyArrow、Transformers、fair-esm、PrettyTable 和 tqdm。分析脚本还使用相应绘图库。启用特征融合时，需要能够加载 DeepChem/ChemBERTa-77M-MTR 和 esm1b_t33_650M_UR50S 的权重与分词器。
+- **药物表示**。以原子为节点，将环、官能团和局部原子邻域构建成超边。超图卷积在原子与超边之间传递信息，得到的原子特征与 ChemBERTa 的分子表示融合。
+- **蛋白质表示**。一维卷积提取局部序列特征，ESM-1b 提供预训练的蛋白质序列表示。
+- **配对预测**。双线性注意力网络（BAN）学习药物原子与蛋白质局部区域的关联，分类器据此预测相互作用。跨域训练使用条件域对抗学习（CDAN），利用目标域适配样本缩小源域与目标域的表示差异。
 
-训练和测试集评估使用含 `SMILES`、`Protein`、`Y` 的 CSV，`Y` 为 0 或 1。给标签未知的候选配对打分时，只需 `SMILES` 和 `Protein` 两列。蛋白质序列在入口中截断至前 1022 个残基，默认药物节点上限为 130。
+## 环境准备
 
-[DATA](../DATA/) 中提供 seed8、seed10、seed12、seed14、seed16 五个数据目录。每组数据使用以下三个文件，N 代表对应编号。
+可用 Python 3.11 创建独立环境。从与本机匹配的 PyTorch 和 DGL 安装组合开始，再安装其他依赖。本机已有的环境包含 Python 3.11.9、PyTorch 2.1.0+cu118、DGL 2.2.1+cu118、DGL-LifeSci 0.3.2 和 DHG 0.9.5，可作为环境配置参考。
 
-| 文件 | 参数与用途 |
+| 用途 | 依赖 |
 | --- | --- |
-| source_train_bindingDBN.csv | --train_path，源域训练集 |
-| target_train_bindingDBN.csv | --val_path，目标域适配集 |
-| target_test_bindingDBN.csv | --test_path，目标域评估集 |
+| 模型训练和预测 | `torch`、`dgl`、`dgllife`、`dhg`、`transformers`、`fair-esm` |
+| 分子与数据处理 | `rdkit`、`numpy`、`pandas`、`scipy`、`scikit-learn`、支持 Parquet 的 `pyarrow` |
+| 配置和结果输出 | `yacs`、`prettytable`、`tqdm` |
+| 案例和分布绘图 | `matplotlib`、`pillow` |
 
-## 在编辑器中运行
+首次运行时需要访问或提前缓存 `DeepChem/ChemBERTa-77M-MTR` 和 `esm1b_t33_650M_UR50S` 的预训练权重。训练和预测脚本会根据 CUDA 可用性选择 GPU 或 CPU。分子对接所需软件及归档参数见[虚拟筛选与对接](Drug_screening_and_docking/README.md)。
 
-在 IDE 的运行配置中选择相应脚本和 Python 环境，将工作目录设为仓库根目录。训练和预测入口需要填写运行参数，把下方命令中脚本路径之后的 --... 内容复制到参数栏，再点击运行。
+## 怎么运行脚本
 
-BAN 注意力和 SHAP 脚本已设置默认参数。把脚本开头的输入 CSV、权重及输出路径设为自己的位置后，即可直接点击运行。
+在 VS Code 或 PyCharm 中打开项目，选择已安装依赖的 Python 环境。使用仓库相对路径时，把运行配置的工作目录设为仓库根目录。
 
-## 训练
+| 运行方式 | 对应脚本 |
+| --- | --- |
+| 直接点运行 | `inductive_split.py`、`extract_features.py` 和 `plot_tsnes.py` 从脚本内部读取路径。默认路径适用时可直接点运行，更换机器或数据时先更新输入和输出位置。 |
+| 设好默认值后直接点运行 | `ban_atom_residue_attention.py`、`shap_interpret.py`、`screen_lipinski_boiled_egg.py` 和 `generate_mol2_3d.py` 都提供默认参数。使用自己的数据或模型时，先在脚本里填好对应设置。 |
+| 先填写运行参数 | `run_model.py`、`predict.py` 和 `predict_prob.py` 的数据或权重路径是必填项。可在编辑器的运行配置里填写参数，或使用文档给出的 Windows CMD 命令。 |
 
-以下终端示例均在仓库根目录的 Windows CMD 中执行。第 8 组完整模型的训练命令为
+## 数据与快速开始
 
-```cmd
-python inductive_mode\run_model.py --train_path DATA\seed8\source_train_bindingDB8.csv --val_path DATA\seed8\target_train_bindingDB8.csv --test_path DATA\seed8\target_test_bindingDB8.csv --seed 8 --mode inductive --output_path outputs\full\seed8
-```
+归档数据在 [DATA](DATA/) 下，包含编号 8、10、12、14、16 的 BindingDB 划分。带标签的 CSV 使用 `SMILES`、`Protein` 和二元标签 `Y`。每个划分包含源域训练集、目标域适配集和目标域评估集。对无标签候选配对打分时，CSV 需要 `SMILES` 和 `Protein` 两列。
 
---seed 设置本次运行的随机种子，--output_path 指定结果目录。使用其他数据组时，同时修改三个 CSV 路径、随机种子和输出目录。
-
-训练先读取 [configs.py](configs.py) 和 [HGNNBAN_DA.yaml](HGNNBAN_DA.yaml)，可通过 --config 传入自己的 YAML 覆盖文件。完整模型启用 DRUG.USE_HYPERGRAPH、FUSION.USE、BCN.USE 和 DA.USE，优化参数在 SOLVER 中设置。四组消融的运行方式见 [消融实验说明](../ablation_study/README.md)。
-
-结果写入 `--output_path`。省略该参数时使用 YAML 中的 `RESULT.OUTPUT_DIR`，运行前将其设为自己的输出位置。结果目录包含最佳权重 `best_model_hyper_epoch_<epoch>.pth`、训练结束时的权重 `model_hyper_epoch_<epoch>.pth`、指标与配置 `result_hyper_metrics.pt`，以及 `train_hyper_markdowntable.txt`、`valid_hyper_markdowntable.txt`、`test_hyper_markdowntable.txt`。特征缓存保存在训练 CSV 所在目录的 `.feature_cache` 子目录。
-
-## 训练后预测与候选配对打分
-
-[trained_models](trained_models/) 中提供了已训练的完整模型权重。两个预测脚本均通过 `--trained_model` 指定 `.pth` 文件，并读取 [HGNNBAN_DA.yaml](HGNNBAN_DA.yaml)。YAML 中的模型设置需与训练该权重时一致。
-
-### 每次训练后用 `predict.py` 预测带标签的测试集
-
-训练结束时，`run_model.py` 内部会完成测试集评估。每次训练结束后，再单独运行 [predict.py](predict.py)，加载当次保存的最佳权重，对带有 `Y` 标签的测试集生成预测概率和评价指标。
-
-先将 YAML 中的 `RESULT.OUTPUT_DIR` 设为自己的评价结果目录。以下示例使用仓库提供的 seed8 权重。评估自己训练的模型时，将 `--trained_model` 换成当次输出目录里的 `best_model_hyper_epoch_<epoch>.pth`，并将 `--test_path` 换成对应的测试集。
+在仓库根目录打开 Windows CMD，使用示例中的第 16 组权重给血清素–人源 5-HT1A 配对打分。
 
 ```cmd
-if not exist outputs mkdir outputs
-python inductive_mode\predict.py --test_path DATA\seed8\target_test_bindingDB8.csv --trained_model inductive_mode\trained_models\seed8\best_model_hyper_epoch_97.pth --save_dir outputs\seed8_predictions.csv
+python inductive_mode\predict_prob.py --test_path "case_study\data\data.csv" --trained_model "inductive_mode\trained_models\seed16\best_model_hyper_epoch_96.pth" --save_dir "runs\serotonin_prediction.csv"
 ```
 
-含预测概率 `pred` 的 CSV 写入 `--save_dir` 指定的文件。AUROC、AUPRC、F1 等指标写入 YAML 的 `RESULT.OUTPUT_DIR` 下的 `test_hyper_markdowntable_of_prediction_with_trained_model.txt`。此脚本按权重保存时的设备加载。使用 CUDA 保存的权重时，需有兼容的 CUDA 环境。
+输出 CSV 的 `pred` 列是相互作用预测分数。训练、加载权重和配置参数的用法见[训练与预测](inductive_mode/README.md)。
 
-### 用 `predict_prob.py` 给标签未知的候选配对打分
+## 目录导航
 
-[predict_prob.py](predict_prob.py) 是独立的预测入口。拿到新的候选药物和蛋白质配对时，直接加载已训练的权重即可打分。输入 CSV 只需提供 `SMILES` 和 `Protein`。将示例中的 `path\to\unlabeled_pairs.csv` 换成自己的输入文件。
-
-```cmd
-if not exist outputs mkdir outputs
-python inductive_mode\predict_prob.py --test_path path\to\unlabeled_pairs.csv --trained_model inductive_mode\trained_models\seed16\best_model_hyper_epoch_96.pth --save_dir outputs\candidate_predictions.csv
-```
-
-`--save_dir` 是完整的输出 CSV 路径。`pred` 列是模型预测的相互作用概率，结果按概率从高到低排列，可直接用作候选排序。
-
-## BAN 注意力
-
-打开 [ban_atom_residue_attention.py](ban_atom_residue_attention.py)，设置开头的 INPUT_CSV、TRAINED_MODEL、CONFIG_PATH、ROW_INDEX、NUM_ROWS 和 OUTPUT_ROOT。ROW_INDEX=0 表示表头后的第一行，NUM_ROWS 控制连续处理的配对数量。配置中需启用 BCN.USE。完成路径设置后可在 IDE 中直接点击运行。
-
-默认输出位于 `inductive_mode\outputs\ban_attention\ban_<时间戳>\row_<编号>_<名称>\`，包括原子与残基权重 CSV、局部窗口注意力、注意力数组、分子结构和图片。修改 `OUTPUT_ROOT` 后，结果写入该位置。
-
-## SHAP 分析
-
-打开 [shap_interpret.py](shap_interpret.py)，设置 DEFAULT_INPUT_CSV、DEFAULT_TRAINED_MODEL、DEFAULT_ROW_INDEX、DEFAULT_NUM_ROWS 和 OUTPUT_ROOT 后直接点击运行。该脚本使用完整模型的 HGCN、特征融合和 BAN 配置。
-
-结果保存在 OUTPUT_ROOT 中相应配对的子目录，包含 hyperedge_shap_weights.csv、protein_shap_weights.csv，以及超边、蛋白质片段和分子结构的 JPG。也可在 IDE 参数栏用 --input_csv、--trained_model、--config 和 --output_dir 覆盖对应设置。
+| 目录 | 内容                             |
+| --- |--------------------------------|
+| [`preprocessing/`](preprocessing/README.md) | BindingDB 跨域聚类划分和输入格式          |
+| [`inductive_mode/`](inductive_mode/README.md) | 超图与普通图编码、模型训练、预测和权重            |
+| [`ablation_study/`](ablation_study/README.md) | 普通图编码对照及关闭特征融合、BAN 和 CDAN 的结果  |
+| [`data_distribution/`](data_distribution/README.md) | 源域与目标域的特征提取和 t-SNE 分布图         |
+| [`case_study/`](case_study/README.md) | 血清素–人源 5-HT1A 实验复合物的 BAN 注意力分析 |
+| [`Drug_screening_and_docking/`](Drug_screening_and_docking/README.md) | FDA 药物虚拟筛选及地氯雷他定的人源受体对接        |
+| [`known_ligand_recall/`](known_ligand_recall/README.md) | 大鼠 5-HT1A 的已知配体找回率             |

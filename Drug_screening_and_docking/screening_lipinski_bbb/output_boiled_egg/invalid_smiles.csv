@@ -1,0 +1,1 @@
+﻿ingredient_name,UNII,record_count,cid,SMILES,formula,weight,Protein,pred,source_record_number,rdkit_canonical_smiles,rdkit_mw,rdkit_hba,rdkit_hbd,rdkit_wlogp,rdkit_tpsa,lipinski_violations,lipinski_violation_reasons,lipinski_pass,bbb_ellipse_score,bbb_pass,lipinski_and_bbb_pass,bbb_method,bbb_source,prediction_error
