@@ -74,25 +74,13 @@ python preprocessing\clustering\inductive_split.py
 **命令格式**
 
 ```
-python inductive_mode\run_model.py ^
-  --train_path "源域训练集.csv" ^
-  --val_path "目标域适配集.csv" ^
-  --test_path "目标域评估集.csv" ^
-  --seed "随机种子" ^
-  --mode inductive ^
-  --output_path "结果目录"
+python inductive_mode\run_model.py --train_path "源域训练集.csv" --val_path "目标域适配集.csv" --test_path "目标域评估集.csv" --seed "随机种子" --mode inductive --output_path "结果目录"
 ```
 
 **可运行示例**
 
 ```
-python inductive_mode\run_model.py ^
-  --train_path "DATA\seed16\source_train_bindingDB16.csv" ^
-  --val_path "DATA\seed16\target_train_bindingDB16.csv" ^
-  --test_path "DATA\seed16\target_test_bindingDB16.csv" ^
-  --seed 16 ^
-  --mode inductive ^
-  --output_path "runs\train\seed16"
+python inductive_mode\run_model.py --train_path "DATA\seed16\source_train_bindingDB16.csv" --val_path "DATA\seed16\target_train_bindingDB16.csv" --test_path "DATA\seed16\target_test_bindingDB16.csv" --seed 16 --mode inductive --output_path "runs\train\seed16"
 ```
 
 训练时可以在命令行指定结果目录，该目录会覆盖配置中的输出目录。省略这个参数时，使用配置文件中的目录。最佳权重、最后一轮权重和评估表都写入同一个目录，文件名由训练脚本生成。
@@ -117,19 +105,13 @@ python inductive_mode\run_model.py ^
 **命令格式**
 
 ```
-python inductive_mode\predict_prob.py ^
-  --test_path "候选配对.csv" ^
-  --trained_model "已有模型权重.pth" ^
-  --save_dir "预测结果.csv"
+python inductive_mode\predict_prob.py --test_path "候选配对.csv" --trained_model "已有模型权重.pth" --save_dir "预测结果.csv"
 ```
 
 **可运行示例**
 
 ```
-python inductive_mode\predict_prob.py ^
-  --test_path "case_study\data\data.csv" ^
-  --trained_model "inductive_mode\trained_models\seed16\best_model_hyper_epoch_96.pth" ^
-  --save_dir "runs\serotonin_prediction.csv"
+python inductive_mode\predict_prob.py --test_path "case_study\data\data.csv" --trained_model "inductive_mode\trained_models\seed16\best_model_hyper_epoch_96.pth" --save_dir "runs\serotonin_prediction.csv"
 ```
 
 | 预测结果 | 路径或列名 |
@@ -150,20 +132,14 @@ CSV 按预测概率从高到低排列。给自己的候选配对打分时，换�
 **命令格式**
 
 ```
-python inductive_mode\predict.py ^
-  --test_path "带标签的测试集.csv" ^
-  --trained_model "最佳模型权重.pth" ^
-  --save_dir "预测结果.csv"
+python inductive_mode\predict.py --test_path "带标签的测试集.csv" --trained_model "最佳模型权重.pth" --save_dir "预测结果.csv"
 ```
 
 **可运行示例**
 
 ```
 if not exist runs mkdir runs
-python inductive_mode\predict.py ^
-  --test_path "DATA\seed16\target_test_bindingDB16.csv" ^
-  --trained_model "inductive_mode\trained_models\seed16\best_model_hyper_epoch_96.pth" ^
-  --save_dir "runs\seed16_test_predictions.csv"
+python inductive_mode\predict.py --test_path "DATA\seed16\target_test_bindingDB16.csv" --trained_model "inductive_mode\trained_models\seed16\best_model_hyper_epoch_96.pth" --save_dir "runs\seed16_test_predictions.csv"
 ```
 
 | 输出 | 保存位置 |
@@ -180,27 +156,13 @@ python inductive_mode\predict.py ^
 **命令格式**
 
 ```
-python inductive_mode\ban_atom_residue_attention.py ^
-  --input_csv "配对表.csv" ^
-  --trained_model "权重.pth" ^
-  --config "配置.yaml" ^
-  --row_index "起始行" ^
-  --num_rows "记录数" ^
-  --output_root "结果根目录" ^
-  --device auto
+python inductive_mode\ban_atom_residue_attention.py --input_csv "配对表.csv" --trained_model "权重.pth" --config "配置.yaml" --row_index "起始行" --num_rows "记录数" --output_root "结果根目录" --device auto
 ```
 
 **可运行示例**
 
 ```
-python inductive_mode\ban_atom_residue_attention.py ^
-  --input_csv "case_study\data\data.csv" ^
-  --trained_model "inductive_mode\trained_models\seed16\best_model_hyper_epoch_96.pth" ^
-  --config "inductive_mode\HGNNBAN_DA.yaml" ^
-  --row_index 0 ^
-  --num_rows 1 ^
-  --output_root "runs\ban_attention" ^
-  --device auto
+python inductive_mode\ban_atom_residue_attention.py --input_csv "case_study\data\data.csv" --trained_model "inductive_mode\trained_models\seed16\best_model_hyper_epoch_96.pth" --config "inductive_mode\HGNNBAN_DA.yaml" --row_index 0 --num_rows 1 --output_root "runs\ban_attention" --device auto
 ```
 
 | 输出 | 路径或文件名 |
@@ -218,25 +180,13 @@ python inductive_mode\ban_atom_residue_attention.py ^
 **命令格式**
 
 ```
-python inductive_mode\shap_interpret.py ^
-  --input_csv "配对表.csv" ^
-  --trained_model "权重.pth" ^
-  --config "配置.yaml" ^
-  --row_index "起始行" ^
-  --num_rows "记录数" ^
-  --output_dir "结果目录"
+python inductive_mode\shap_interpret.py --input_csv "配对表.csv" --trained_model "权重.pth" --config "配置.yaml" --row_index "起始行" --num_rows "记录数" --output_dir "结果目录"
 ```
 
 **可运行示例**
 
 ```
-python inductive_mode\shap_interpret.py ^
-  --input_csv "case_study\data\data.csv" ^
-  --trained_model "inductive_mode\trained_models\seed16\best_model_hyper_epoch_96.pth" ^
-  --config "inductive_mode\HGNNBAN_DA.yaml" ^
-  --row_index 0 ^
-  --num_rows 1 ^
-  --output_dir "runs\shap"
+python inductive_mode\shap_interpret.py --input_csv "case_study\data\data.csv" --trained_model "inductive_mode\trained_models\seed16\best_model_hyper_epoch_96.pth" --config "inductive_mode\HGNNBAN_DA.yaml" --row_index 0 --num_rows 1 --output_dir "runs\shap"
 ```
 
 | 输出或设置 | 路径、文件名或参数 |
@@ -267,7 +217,7 @@ python inductive_mode\shap_interpret.py ^
 | 分析记录数 | `NUM_ROWS` | `DEFAULT_NUM_ROWS` |
 | 结果目录 | `OUTPUT_ROOT` | `OUTPUT_ROOT` |
 
-使用编辑器的运行配置传参时，把脚本名后面的参数填到参数栏。CMD 示例行末的续行符只用于终端。
+使用编辑器的运行配置传参时，把脚本名后面的参数填到参数栏。
 
 ## 其他实验
 
